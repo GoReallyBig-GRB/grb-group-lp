@@ -92,18 +92,44 @@ try:
                 page.keyboard.press("ArrowRight")
                 page.wait_for_function("document.querySelector('.jp-stage').scrollLeft > 0")
             if width >= 961:
+                shell = page.locator("#hero-scroll-shell")
+                distance = shell.evaluate("(el)=>parseFloat(el.style.getPropertyValue('--hero-scroll-distance')) || 0")
+                assert distance > 0, f"No hero scroll travel at {width}"
+                for fraction, phase in [(0.5,"middle"),(1,"end"),(0.2,"reverse")]:
+                    shell.evaluate("(el,f)=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-document.querySelector('.nav').getBoundingClientRect().height+parseFloat(el.style.getPropertyValue('--hero-scroll-distance'))*f)", fraction)
+                    page.wait_for_timeout(150)
+                    offset = page.locator(".hero-stage").evaluate("(el)=>parseFloat(el.style.getPropertyValue('--hero-art-offset'))")
+                    assert abs(offset + distance*fraction) < 8, f"Hero offset mismatch {width}: {phase}, {offset}"
+                    if phase == "end":
+                        bottom_delta = page.evaluate("Math.abs(document.querySelector('.hero-stage img').getBoundingClientRect().bottom-document.querySelector('.hero-cta-row').getBoundingClientRect().bottom)")
+                        assert bottom_delta < 10, f"Hero artwork/CTA alignment: {bottom_delta}"
+                    page.screenshot(path=str(OUT / f"{width}-hero-{phase}.png"), animations="disabled")
                 for selector in [".websites.cinematic-card", ".uuda.cinematic-card"]:
                     card = page.locator(selector)
                     travel = int(card.get_attribute("data-travel") or "0")
                     assert travel > 0, f"No gallery travel at {width}: {selector}"
-                    for fraction in [0.6, 0.2]:
+                    for fraction, phase in [(0,"start"),(0.6,"middle"),(1,"end"),(0.2,"reverse")]:
                         card.evaluate("(el,f)=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-document.querySelector('.nav').getBoundingClientRect().height+Number(el.dataset.travel)*f)", fraction)
                         page.wait_for_timeout(100)
                         offset = card.evaluate("(el)=>parseFloat(el.style.getPropertyValue('--cinematic-offset'))")
                         assert abs(offset + travel*fraction) < 8, f"Gallery travel mismatch {selector}: {offset}"
+                        if phase == "end":
+                            last = card.locator(".cinematic-slide").last
+                            bounds = last.bounding_box()
+                            view = card.locator(".cinematic-viewport").bounding_box()
+                            assert bounds and view and bounds["y"]+bounds["height"] <= view["y"]+view["height"]+5, f"Final slide clipped: {selector}"
+                        page.screenshot(path=str(OUT / f"{width}-{selector.split('.')[1]}-{phase}.png"), animations="disabled")
+                cta = page.locator(".websites .business-content a.business-link")
+                cta.focus()
+                assert cta.evaluate("(el)=>el.matches(':focus-visible') || getComputedStyle(el).outlineStyle !== 'none'")
+                cta.hover()
+                assert cta.evaluate("(el)=>el.matches(':hover')")
                 page.emulate_media(reduced_motion="reduce")
                 page.wait_for_timeout(100)
                 assert page.locator(".websites.cinematic-card").get_attribute("data-travel") == "0"
+                assert shell.evaluate("(el)=>!el.style.getPropertyValue('--hero-scroll-distance')")
+                page.emulate_media(reduced_motion="no-preference")
+                page.wait_for_timeout(150)
             for selector, name in [(".websites","websites"),(".jobpunter","jobpunter"),(".uuda","uuda"),(".future","mission"),(".footer","footer")]:
                 page.locator(selector).scroll_into_view_if_needed()
                 page.wait_for_timeout(100)
