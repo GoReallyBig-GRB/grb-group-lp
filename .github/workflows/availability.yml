@@ -1,0 +1,25 @@
+name: Group availability check
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/availability.yml'
+      - 'tests/availability.py'
+permissions:
+  contents: read
+concurrency:
+  group: group-availability
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check live endpoints and redirect
+        run: python3 tests/availability.py

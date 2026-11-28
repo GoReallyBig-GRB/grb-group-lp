@@ -7,16 +7,16 @@ GoReallyBig Group is the parent brand behind a growing portfolio of digital busi
 The idea is straightforward: **make big ideas feel less intimidating and more doable.** Because all big things usually start small.
 
 **Repository:** [GoReallyBig-GRB/grb-group-lp](https://github.com/GoReallyBig-GRB/grb-group-lp)  
-**Intended corporate domain:** [goreallybig.com](https://goreallybig.com)  
-**Hosting target:** Cloudflare Pages
+**Live corporate domain:** [goreallybig.com](https://goreallybig.com)  
+**Hosting:** Cloudflare Pages (`grb-group-production`, main)
 
 ## The GoReallyBig portfolio
 
 | Business / product | Focus | Destination |
 | --- | --- | --- |
 | **GoReallyBig Websites** | Professional websites for businesses seeking credibility, visibility and customer enquiries | [websites.goreallybig.com](https://websites.goreallybig.com) (live; migration verified) |
-| **JobPunter** | Job discovery, evidence-based opportunity matching, application preparation and career workflow management | [jobpunter.goreallybig.com](https://jobpunter.goreallybig.com) |
-| **Uuda Studio** | Browser-based professional audio editing and processing, AI voiceovers and collaborative remote audio production | [uudastudio.goreallybig.com](https://uudastudio.goreallybig.com) |
+| **JobPunter** | Job discovery, evidence-based opportunity matching, application preparation and career workflow management | Coming soon; intended hostname `jobpunter.goreallybig.com` |
+| **Uuda Studio** | Browser-based professional audio editing and processing, AI voiceovers and collaborative remote audio production | Coming soon; intended hostname `uudastudio.goreallybig.com` |
 
 **GoReallyBig Websites** designs professional, mobile-first websites that help businesses look credible, be discovered online and turn visitors into enquiries.
 
@@ -54,19 +54,11 @@ The interaction uses ordinary browser scrolling rather than intercepting wheel o
 
 ### Repository structure
 
-```text
-grb-group-lp/
-├── index.html                 # Landing page, styles and JavaScript
-├── assets/                    # Brand artwork and product imagery
-│   ├── hero-giant-tight.png   # Hero illustration used by the page
-│   ├── origin-cube.png        # Background-section illustration
-│   ├── future-child.jpg       # Mission-section illustration
-│   ├── website-showcase.png   # GoReallyBig Websites visual
-│   ├── jp-*-full.png          # JobPunter mobile screen captures
-│   ├── uuda-real.webp         # Uuda Studio editor screenshot
-│   └── uuda-primary.webp      # Uuda Studio primary logo
-└── README.md                  # Project documentation
-```
+- `index.html`, `assets/site.css`, `assets/site.js`: public static frontend.
+- `assets/`: optimized artwork and portfolio imagery.
+- `_headers`, `robots.txt`, `sitemap.xml`: production security and SEO controls.
+- `.github/workflows/`, `tests/`: release validation and scheduled availability checks.
+- `docs/`: internal acceptance and operational evidence; excluded from public deploy.
 
 No frontend package manager is required. A read-only CI browser/static regression workflow validates the release candidate.
 
@@ -80,43 +72,18 @@ python -m http.server 8000
 
 Then open `http://localhost:8000`.
 
-## Cloudflare Pages deployment
+## Live deployment and domain responsibilities
 
-**Deployment target: Cloudflare Pages, connected to this GitHub repository.** The existing staging Pages project is configured and deployed. The production project is separate.
-
-For a standard static-site Pages setup:
-
-1. Create or select a Cloudflare Pages project and connect `GoReallyBig-GRB/grb-group-lp`.
-2. Select the approved production branch (currently the repository's default branch is `main`).
-3. Configure a static deployment: **no build command** and the repository root (`.`) as the output directory, if the Pages project interface requests one.
-4. Deploy and verify the assigned `*.pages.dev` preview URL before connecting the production domain.
-5. Add and verify `goreallybig.com` as the Group's custom domain, then configure `www.goreallybig.com` and its preferred redirect/canonical behavior if required.
-6. Test desktop and mobile behavior, all brand assets, anchor links, outbound destinations, and the scroll-controlled hero.
-
-Cloudflare settings and DNS changes must be validated against the actual Cloudflare account before cutover. No secret keys or environment variables are required by the inspected frontend code.
-
-## Domain migration plan
-
-The root domain is being reassigned from the existing **GoReallyBig Websites** business site to **GoReallyBig Group**.
-
-| Address | Intended responsibility | Status in this README |
+| Host | Service | Branch |
 | --- | --- | --- |
-| `goreallybig.com` | Group corporate landing page | Target state |
-| `websites.goreallybig.com` | GoReallyBig Websites | Live; migration and lead capture verified |
-| `jobpunter.goreallybig.com` | JobPunter | Intended production destination; not yet public |
-| `uudastudio.goreallybig.com` | Uuda Studio | Intended production destination; not yet public |
+| `goreallybig.com` | `grb-group-production` Pages | main |
+| `www.goreallybig.com` | Cloudflare permanent redirect to apex, preserving path and query | — |
+| `staging.goreallybig.com` | `grb-group-staging` Pages; noindex | staging |
+| `websites.goreallybig.com` | Dedicated Websites Worker | separate repository |
 
-**Recommended cutover order:**
+Production build command copies only index.html, _headers, robots.txt, assets and sitemap.xml into dist. No frontend dependencies or secrets are needed. Staging is separate and must never receive production indexing or product-link settings.
 
-1. Make the existing Websites site available and verify it at the chosen subdomain **before** changing the root domain.
-2. Use the confirmed `websites.goreallybig.com` hostname.
-3. Preserve a working route from existing Websites bookmarks and shared links; define redirects where appropriate.
-4. Deploy and inspect the Group site using a Pages preview domain.
-5. Attach `goreallybig.com` to the Group's Pages project and remove or update the old site's conflicting custom-domain binding as needed.
-6. Confirm SSL/TLS, DNS resolution, redirects, navigation, linked products, and performance after propagation.
-7. Keep a rollback path to the previous Websites Worker domain configuration until the new setup is confirmed stable.
-
-**Important:** The Websites relocation is verified and closed out. Group root-domain binding remains pending.
+The root cutover and live browser/SEO regression passed on 2026-11-28 (CI 46188011521 attempt 3). See [operational handoff](docs/production-operations.md) for exact evidence, monitoring and rollback. The Websites migration and lead acceptance were completed separately.
 
 ## Maintenance guidance
 
@@ -136,14 +103,14 @@ The Group landing page has a dedicated Cloudflare Pages project for staging:
 - **Pages project:** `grb-group-staging`
 - **Pages fallback:** `grb-group-staging.pages.dev`
 - **Source repository:** `GoReallyBig-GRB/grb-group-lp`
-- **Deployment branch:** `staging` (changes to this branch automatically publish to staging; `main` is reserved for eventual production)
+- **Deployment branch:** `staging` (changes to this branch automatically publish to staging; `main` serves the independent production project)
 - **Build:** static site with no build command; output directory `.`
 
-The root domain `goreallybig.com` is **not** connected to this staging Pages project. Staging is intended for pre-production checks. The independent `grb-group-production` Pages project is connected to main, with a deliberate domain cutover pending.
+The root domain `goreallybig.com` is **not** connected to this staging Pages project. Staging is intended for pre-production checks. The independent production Pages project is active at the apex.
 
 ## Current project state
 
-The production candidate is reconciled from staging into main, with the original PNG sources retained in Git history. Main is configured for indexing on the canonical Group domain; staging remains noindex. Staging is unchanged. Production product showcases use non-interactive Coming soon labels until verified public destinations are approved.
+The deployed production release is reconciled from staging into main, with the original PNG sources retained in Git history. Main is configured for indexing on the canonical Group domain; staging remains noindex. Staging is unchanged. Production product showcases use non-interactive Coming soon labels until verified public destinations are approved.
 
 ---
 
