@@ -14,7 +14,7 @@ The idea is straightforward: **make big ideas feel less intimidating and more do
 
 | Business / product | Focus | Destination |
 | --- | --- | --- |
-| **GoReallyBig Websites** | Professional websites for businesses seeking credibility, visibility and customer enquiries | [websites.goreallybig.com](https://websites.goreallybig.com) (planned migration target) |
+| **GoReallyBig Websites** | Professional websites for businesses seeking credibility, visibility and customer enquiries | [websites.goreallybig.com](https://websites.goreallybig.com) (live; migration verified) |
 | **JobPunter** | Job discovery, evidence-based opportunity matching, application preparation and career workflow management | [jobpunter.goreallybig.com](https://jobpunter.goreallybig.com) |
 | **Uuda Studio** | Browser-based professional audio editing and processing, AI voiceovers and collaborative remote audio production | [uudastudio.goreallybig.com](https://uudastudio.goreallybig.com) |
 
@@ -46,7 +46,7 @@ The interaction uses ordinary browser scrolling rather than intercepting wheel o
 ## Technical overview
 
 - **Stack:** static HTML, CSS and vanilla JavaScript; no framework or package manager is required by the current repository.
-- **Entry point:** `index.html`, which contains the page markup, styles and interaction code.
+- **Entry point:** `index.html` contains semantic page markup; `assets/site.css` contains the consolidated responsive styles, and `assets/site.js` contains the navigation and scroll interactions.
 - **Assets:** `assets/`, containing brand logos, hero illustrations, portfolio screenshots and other site images.
 - **Navigation:** same-page anchor links; business links open the associated destinations.
 - **Responsive behavior:** CSS layouts for desktop and smaller screens, mobile navigation, and horizontal viewing of JobPunter's phone screenshots on narrow devices.
@@ -68,7 +68,7 @@ grb-group-lp/
 └── README.md                  # Project documentation
 ```
 
-There is currently no build manifest, package configuration or deployment workflow in the inspected repository.
+No frontend package manager is required. A read-only CI browser/static regression workflow validates the release candidate.
 
 ## Run locally
 
@@ -82,7 +82,7 @@ Then open `http://localhost:8000`.
 
 ## Cloudflare Pages deployment
 
-**Deployment target: Cloudflare Pages, connected to this GitHub repository.** The repository inspection does not establish that a Cloudflare Pages project, custom domain or production deployment is already configured.
+**Deployment target: Cloudflare Pages, connected to this GitHub repository.** The existing staging Pages project is configured and deployed. The production project is separate.
 
 For a standard static-site Pages setup:
 
@@ -102,22 +102,21 @@ The root domain is being reassigned from the existing **GoReallyBig Websites** b
 | Address | Intended responsibility | Status in this README |
 | --- | --- | --- |
 | `goreallybig.com` | Group corporate landing page | Target state |
-| `websites.goreallybig.com` | GoReallyBig Websites | Preferred target; already linked in current page code |
-| `sites.goreallybig.com` | Alternative for GoReallyBig Websites | Option under consideration, not the URL currently linked |
-| `jobpunter.goreallybig.com` | JobPunter | Existing product destination supplied for the project |
-| `uudastudio.goreallybig.com` | Uuda Studio | Existing product destination supplied for the project |
+| `websites.goreallybig.com` | GoReallyBig Websites | Live; migration and lead capture verified |
+| `jobpunter.goreallybig.com` | JobPunter | Intended production destination; not yet public |
+| `uudastudio.goreallybig.com` | Uuda Studio | Intended production destination; not yet public |
 
 **Recommended cutover order:**
 
 1. Make the existing Websites site available and verify it at the chosen subdomain **before** changing the root domain.
-2. Confirm the final Websites hostname. If choosing `sites.goreallybig.com`, update every `websites.goreallybig.com` link in `index.html` before publishing.
+2. Use the confirmed `websites.goreallybig.com` hostname.
 3. Preserve a working route from existing Websites bookmarks and shared links; define redirects where appropriate.
 4. Deploy and inspect the Group site using a Pages preview domain.
 5. Attach `goreallybig.com` to the Group's Pages project and remove or update the old site's conflicting custom-domain binding as needed.
 6. Confirm SSL/TLS, DNS resolution, redirects, navigation, linked products, and performance after propagation.
 7. Keep a rollback path to the previous Pages project/domain configuration until the new setup is confirmed stable.
 
-**Important:** The migration is documented as planned. This README does not assert that DNS, Cloudflare Pages, redirects or the Websites relocation have already been completed.
+**Important:** The Websites relocation is verified and closed out. Group root-domain binding remains pending.
 
 ## Maintenance guidance
 
@@ -144,9 +143,18 @@ The root domain `goreallybig.com` is **not** connected to this staging Pages pro
 
 ## Current project state
 
-The repository currently contains the landing page implementation and its visual assets on `main`. Before this documentation change, `README.md` was a short placeholder. Cloudflare Pages configuration, migration execution, production publication, and end-to-end browser acceptance are separate tasks to verify.
+The production candidate is reconciled from staging into main, with the original PNG sources retained in Git history. Main intentionally remains noindex until the root-domain launch gate. Staging is unchanged. Production product showcases use non-interactive Coming soon labels until verified public destinations are approved.
 
 ---
 
 **GoReallyBig Group**  
 *Everything big starts somewhere.*
+
+
+## Mobile release hardening (November 2026)
+
+- Reserved intrinsic `width` and `height` for every page image to prevent content jumping during lazy loading.
+- Converted large showcase, hero, and production screenshots to optimised WebP while retaining visual source files in Git history.
+- Horizontal JobPunter gallery supports touch swipes, keyboard focus, and arrow keys.
+- Removed unused historic selectors and declarations shadowed by the same selector in the same media context; retained desktop cinematic-scroll geometry.
+- Staging preserves `noindex` in both HTML and `_headers`. Production rollout must review `robots.txt`, `_headers`, canonical/OG URLs, and outbound product links separately.
