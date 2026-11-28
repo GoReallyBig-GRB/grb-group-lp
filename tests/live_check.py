@@ -1,7 +1,7 @@
 """Read-only public release smoke checks; no lead records are created."""
-from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
+from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-from html.parser import HTMLParser
+from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse
 import json
 import sys
@@ -27,9 +27,22 @@ assert 'content="index,follow"' in html
 assert value(headers,"X-Content-Type-Options") == "nosniff"
 assert 'Sitemap: https://goreallybig.com/sitemap.xml' in get(base+"/robots.txt")[2]
 assert '<loc>https://goreallybig.com/</loc>' in get(base+"/sitemap.xml")[2]
-for asset in ("/assets/site.css", "/assets/site.js", "/assets/hero-giant-tight.webp"):
-    with urlopen(base+asset,timeout=25) as r:
-        assert r.status == 200 and r.read(16), asset
+# Verify assets with an actual browser, rather than a bare urllib asset
+# request that can be classified differently by the CDN.
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(viewport={"width":1440,"height":900})
+    failed = []
+    page.on("response", lambda r: failed.append((r.status,r.url)) if r.status >= 400 and r.url.startswith(base+"/assets/") else None)
+    page.on("requestfailed", lambda r: failed.append((r.failure,r.url)) if r.url.startswith(base+"/assets/") else None)
+    page.goto(base+"/", wait_until="load", timeout=45000)
+    page.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')")
+    bad = page.evaluate("async () => {const images=[...document.images];await Promise.allSettled(images.map(i=>i.decode()));return images.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src'))}")
+    assert not bad and not failed, f"Public asset loading failed: {bad}, {failed}"
+    assert page.locator(".hero-stage img").evaluate("(i)=>i.naturalWidth>0")
+    assert page.locator("#hero-scroll-shell").evaluate("(el)=>parseFloat(el.style.getPropertyValue('--hero-scroll-distance'))>0"), "Public site.js not initialized"
+    print("Browser asset and script loading passed", flush=True)
+    browser.close()
 url, h, stage = get("https://staging.goreallybig.com/")
 assert "noindex" in value(h,"X-Robots-Tag").lower() and "noindex" in stage
 assert 'Disallow: /' in get("https://staging.goreallybig.com/robots.txt")[2]
