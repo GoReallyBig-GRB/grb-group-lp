@@ -10,7 +10,7 @@
 
 ## Monitoring
 
-`.github/workflows/availability.yml` performs a read-only endpoint check every six hours (23 minutes past each six-hour UTC boundary), and on changes to its own files or manual dispatch. It validates root content, robots/sitemap, exact WWW 301 preserving path and query, staging noindex, Websites endpoint and GET lead validation. One retry limits transient false alarms. No browser installation, lead creation, account secrets, or paid Cloudflare upgrade. GitHub Actions notification delivery depends on account notification preferences and available Actions quota; scheduled jobs can be delayed and do not replace minute-level independent uptime monitoring. Initial workflow run must pass before marking enabled monitoring verified. For urgent incident alerts, configure the existing external uptime-monitoring account separately if available.
+The GitHub availability workflow is manual-only as of 2026-11-28, at the owner's direction to preserve scarce Actions quota. The initial check passed (run 46191112934). No recurring or push-triggered health checks are permitted. Replacement: a separate Cloudflare scheduled Worker that emails the verified destination every six hours, subject to free-plan limits and successful delivery testing; not yet provisioned. Essential development/release CI remains unchanged.
 
 ## Analytics and performance
 

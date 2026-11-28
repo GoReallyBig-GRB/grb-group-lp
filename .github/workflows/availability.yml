@@ -1,13 +1,6 @@
 name: Group availability check
 on:
-  schedule:
-    - cron: '23 */6 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/availability.yml'
-      - 'tests/availability.py'
 permissions:
   contents: read
 concurrency:
