@@ -1,6 +1,11 @@
 name: Group release verification
 on:
   workflow_dispatch:
+    inputs:
+      verify_live:
+        description: 'Also verify the live production host and redirects after cutover'
+        type: boolean
+        default: false
   push:
     branches: [main, staging]
   pull_request:
@@ -27,6 +32,9 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Validate static assets and browser behavior
         run: python tests/release_check.py
+      - name: Check published production endpoints
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_live
+        run: python tests/live_check.py
       - name: Preserve screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

@@ -52,11 +52,11 @@ This checklist documents changes applied to the **staging** branch. The public-f
 
 ## Production cutover — not done
 
-1. Finish desktop design sign-off, then mobile optimization.
+1. Five-viewport Chromium regression and desktop cinematic milestone assertions passed (CI run 46187354853; screenshots retained in artifact 15280580187).
 2. Websites subdomain migration completed; live forms, workbook and email verified by the user.
 3. Production candidate uses non-interactive Coming soon labels for JobPunter and Uuda Studio; staging preview links are preserved.
-4. Prepare a separate Group production Pages project based on the approved `main` branch.
-5. Main uses apex metadata and no staging analytics token. Keep noindex in the prelaunch candidate until cutover; then remove the meta/header restrictions and allow indexing in robots.txt, add the production sitemap and independently configured analytics.
+4. Separate `grb-group-production` Pages project created and preview deployed; main is the only production deployment branch.
+5. Main uses apex metadata, index/follow robots meta, crawlable robots.txt and apex sitemap; staging remains noindex. Existing enabled automatic zone-level Web Analytics is retained; no duplicate beacon added. Verify the injected beacon and actual analytics after cutover.
 6. Add the root custom domain to the Group's production project only after the Websites migration has been verified.
 7. Run production smoke tests, monitoring and a rollback drill.
 

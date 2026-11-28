@@ -114,7 +114,7 @@ The root domain is being reassigned from the existing **GoReallyBig Websites** b
 4. Deploy and inspect the Group site using a Pages preview domain.
 5. Attach `goreallybig.com` to the Group's Pages project and remove or update the old site's conflicting custom-domain binding as needed.
 6. Confirm SSL/TLS, DNS resolution, redirects, navigation, linked products, and performance after propagation.
-7. Keep a rollback path to the previous Pages project/domain configuration until the new setup is confirmed stable.
+7. Keep a rollback path to the previous Websites Worker domain configuration until the new setup is confirmed stable.
 
 **Important:** The Websites relocation is verified and closed out. Group root-domain binding remains pending.
 
@@ -139,11 +139,11 @@ The Group landing page has a dedicated Cloudflare Pages project for staging:
 - **Deployment branch:** `staging` (changes to this branch automatically publish to staging; `main` is reserved for eventual production)
 - **Build:** static site with no build command; output directory `.`
 
-The root domain `goreallybig.com` is **not** connected to this staging Pages project. Staging is intended for pre-production checks. A separate production deployment and deliberate domain cutover will be needed when ready.
+The root domain `goreallybig.com` is **not** connected to this staging Pages project. Staging is intended for pre-production checks. The independent `grb-group-production` Pages project is connected to main, with a deliberate domain cutover pending.
 
 ## Current project state
 
-The production candidate is reconciled from staging into main, with the original PNG sources retained in Git history. Main intentionally remains noindex until the root-domain launch gate. Staging is unchanged. Production product showcases use non-interactive Coming soon labels until verified public destinations are approved.
+The production candidate is reconciled from staging into main, with the original PNG sources retained in Git history. Main is configured for indexing on the canonical Group domain; staging remains noindex. Staging is unchanged. Production product showcases use non-interactive Coming soon labels until verified public destinations are approved.
 
 ---
 
