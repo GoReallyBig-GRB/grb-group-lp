@@ -4,6 +4,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlparse
 import time
 import json
+import re
 
 UA = "GoReallyBig release QA"
 def read(url):
@@ -18,7 +19,13 @@ def verify():
     assert status == 200 and url == "https://goreallybig.com/"
     assert 'id="hero-scroll-shell"' in html and 'rel="canonical" href="https://goreallybig.com/"' in html
     assert "noindex" not in headers.get("X-Robots-Tag", "").lower()
-    assert 'mailto:info@goreallybig.com' in html
+    # Cloudflare may obfuscate the mailto address in the HTML response.
+    emails = []
+    for encoded in re.findall(r'data-cfemail="([0-9a-fA-F]+)"', html):
+        data = bytes.fromhex(encoded)
+        if data:
+            emails.append(bytes(b ^ data[0] for b in data[1:]).decode("utf-8", "replace"))
+    assert 'mailto:info@goreallybig.com' in html or "info@goreallybig.com" in emails, "Corporate contact missing"
     assert "Sitemap: https://goreallybig.com/sitemap.xml" in read("https://goreallybig.com/robots.txt")[3]
     assert "<loc>https://goreallybig.com/</loc>" in read("https://goreallybig.com/sitemap.xml")[3]
     try:
