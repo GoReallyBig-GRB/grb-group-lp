@@ -1290,16 +1290,16 @@
   }
   .future-emphasis p{margin:0;color:#f0f4ff;}
   .future-emphasis p + p{margin-top:17px;}
-  /* Section 01 closing card: match the Section 03 lime casing on mobile. */
+  /* Section 01 closing card: electric-blue casing for the light mobile background. */
   .origin .origin-close{
     display:block;
     width:100%;
     margin:24px 0 0!important;
     padding:23px 20px;
-    border:1.5px solid rgba(183,240,0,.8);
+    border:1.5px solid #155eef;
     border-radius:21px;
-    background:linear-gradient(145deg,rgba(183,240,0,.11),rgba(255,255,255,.75));
-    box-shadow:0 0 0 1px rgba(183,240,0,.13),0 0 22px rgba(183,240,0,.19),
+    background:linear-gradient(145deg,rgba(21,94,239,.11),rgba(255,255,255,.75));
+    box-shadow:0 0 0 1px rgba(21,94,239,.13),0 0 22px rgba(21,94,239,.19),
       inset 0 1px 0 rgba(255,255,255,.08);
   }
   .future-text > .future-close{
