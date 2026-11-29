@@ -1331,7 +1331,7 @@
     /* Reserve room for the fixed-height header, brand copy and first CTA.
        The artwork's 838:1213 aspect ratio is preserved; svh avoids resizing
        the composition as the mobile browser toolbar appears or disappears. */
-    width:min(90%,max(160px,calc((100svh - clamp(228px,58vw,270px)) * .69085)))!important;
+    width:min(90%,max(160px,calc((100svh - clamp(242px,60vw,284px)) * .69085)))!important;
     height:auto!important;max-width:90%!important;
     margin:0 auto!important;position:relative;z-index:1;
   }
