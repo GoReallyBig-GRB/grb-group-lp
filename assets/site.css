@@ -1488,3 +1488,20 @@
   color:#e6eaf8;font-size:14px;line-height:1.5;
 }
 @media(max-width:720px){.footer-links-group .footer-product-status{font-size:13px;}}
+
+/* Mobile origin narrative: artwork between the challenge and the philosophy.
+   Keep the existing two-column desktop/tablet presentation unchanged. */
+.origin-inline-visual{display:none;}
+@media(max-width:720px){
+  .origin .origin-visual-shell{display:none;}
+  .origin .origin-inline-visual{
+    display:block;
+    width:min(72%,280px);
+    margin:10px auto 4px;
+  }
+  .origin .origin-inline-visual img{
+    display:block;width:100%;height:auto;object-fit:contain;
+    filter:drop-shadow(0 10px 14px rgba(9,13,72,.10));
+  }
+  .origin .origin-inline-visual + .origin-highlight{margin-top:10px;}
+}
